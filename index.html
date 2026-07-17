@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flat Branch Pub &amp; Brewing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141110; --panel:#1C1815; --panel2:#181410; --line:#2A2420; --line2:#332C25;
+    --cream:#EDE6D9; --muted:#B9AF9E; --faint:#8A8071;
+    --gold:#C89B4A; --gold-light:#dbb267; --copper:#B8703A; --wine:#6B1F1F;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--ink); color:var(--cream);
+    font-family:'Work Sans', -apple-system, Segoe UI, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none; margin:0; padding:0;}
+  .display{font-family:'Fraunces', Georgia, serif;}
+  .mono{font-family:'JetBrains Mono', 'Courier New', monospace;}
+  .wrap{max-width:1152px; margin:0 auto; padding:0 24px;}
+
+  .grain{position:fixed; inset:0; pointer-events:none; z-index:40; opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  ::selection{background:var(--copper); color:var(--ink);}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+
+  /* NAV */
+  header{position:fixed; top:0; left:0; right:0; z-index:30;
+    background:rgba(20,17,16,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);}
+  .navrow{display:flex; align-items:center; justify-content:space-between; padding:16px 24px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-badge{width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--copper), var(--wine)); font-size:14px; font-weight:600;}
+  .brand-name{font-size:18px; letter-spacing:.02em;}
+  .brand-name em{color:var(--gold); font-style:italic; font-weight:300;}
+  .navlinks{display:none; align-items:center; gap:32px; font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);}
+  .navlinks a:hover{color:var(--gold);}
+  .navcta{padding:10px 20px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); transition:all .2s;}
+  .navcta:hover{background:var(--gold); color:var(--ink);}
+  .burger{display:flex; width:36px; height:36px; flex-direction:column; justify-content:center; align-items:center; gap:6px; background:none; border:0;}
+  .burger span{width:22px; height:1px; background:var(--cream);}
+  @media(min-width:768px){ .navlinks{display:flex;} .burger{display:none;} }
+
+  /* HERO */
+  .hero{position:relative; padding:160px 24px 112px; overflow:hidden; border-bottom:1px solid var(--line);}
+  .glow1{position:absolute; top:-96px; right:-96px; width:512px; height:512px; border-radius:50%;
+    background:rgba(107,31,31,.2); filter:blur(120px);}
+  .glow2{position:absolute; top:160px; left:-128px; width:384px; height:384px; border-radius:50%;
+    background:rgba(184,112,58,.1); filter:blur(100px);}
+  .hero-grid{position:relative; display:grid; gap:64px; align-items:end; grid-template-columns:1fr;}
+  @media(min-width:768px){ .hero-grid{grid-template-columns:1.2fr .8fr;} }
+  .eyebrow{font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); margin:0 0 24px;}
+  .h1{font-size:44px; line-height:.98; font-weight:500; margin:0;}
+  .h1 em{font-style:italic; font-weight:300; color:var(--gold);}
+  @media(min-width:768px){ .h1{font-size:68px;} }
+  .lede{margin-top:32px; max-width:420px; color:var(--muted); font-size:18px; line-height:1.6;}
+  .btnrow{margin-top:40px; display:flex; flex-wrap:wrap; gap:16px;}
+  .btn-solid{padding:12px 28px; border-radius:999px; background:var(--gold); color:var(--ink); font-weight:500; transition:background .2s; display:inline-block;}
+  .btn-solid:hover{background:var(--gold-light);}
+  .btn-outline{padding:12px 28px; border-radius:999px; border:1px solid #4A4238; transition:border-color .2s; display:inline-block;}
+  .btn-outline:hover{border-color:var(--gold);}
+
+  /* tap card */
+  .tapcard{background:var(--panel); border:1px solid var(--line2); border-radius:16px; padding:24px;
+    box-shadow:0 25px 50px -12px rgba(0,0,0,.4);}
+  .tap-label{font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--faint); margin:0 0 16px;}
+  .tap-item{margin-bottom:16px;}
+  .tap-item:last-of-type{margin-bottom:0;}
+  .tap-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .tap-name{font-size:18px;}
+  .tap-abv{font-size:12px; color:var(--faint);}
+  .tap-track{height:6px; border-radius:999px; background:var(--line2); overflow:hidden;}
+  .tap-bar{height:100%; border-radius:999px; transition:width 1.2s cubic-bezier(.22,.9,.3,1);}
+  .tap-more{margin-top:24px; display:inline-block; font-size:12px; text-transform:uppercase; letter-spacing:.2em; color:var(--gold);}
+  .tap-more:hover{color:var(--gold-light);}
+
+  /* SECTIONS */
+  section{padding:96px 24px; border-bottom:1px solid var(--line);}
+  .sec-head{display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:48px;}
+  .h2{font-size:36px; font-weight:500; margin:0;}
+  @media(min-width:768px){ .h2{font-size:44px;} }
+  .link-out{font-size:12px; text-transform:uppercase; letter-spacing:.2em; color:var(--muted);}
+  .link-out:hover{color:var(--gold);}
+
+  .cardgrid{display:grid; gap:24px; grid-template-columns:1fr;}
+  @media(min-width:640px){ .cardgrid{grid-template-columns:1fr 1fr;} }
+  @media(min-width:1024px){ .cardgrid{grid-template-columns:1fr 1fr 1fr;} }
+  .foodcard{background:var(--panel); border:1px solid var(--line2); border-radius:16px; padding:28px; transition:border-color .2s;}
+  .foodcard:hover{border-color:rgba(200,155,74,.5);}
+  .tag{font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--faint); margin:0 0 16px;}
+  .foodcard h3{font-size:22px; margin:0 0 8px;}
+  .foodcard p{color:var(--muted); font-size:14px; line-height:1.6; margin:0;}
+
+  .beersec{background:var(--panel2);}
+  .beercols{display:grid; gap:0 64px; grid-template-columns:1fr;}
+  @media(min-width:768px){ .beercols{grid-template-columns:1fr 1fr;} }
+  .beerlist li{padding:20px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:baseline; gap:16px;}
+  .beerlist h3{font-size:20px; margin:0;}
+  .beerlist p{color:var(--faint); font-size:14px; margin:4px 0 0;}
+  .beer-stat{font-size:12px; color:var(--gold); white-space:nowrap;}
+
+  .visitgrid{display:grid; gap:40px; grid-template-columns:1fr;}
+  @media(min-width:768px){ .visitgrid{grid-template-columns:1fr 1fr 1fr;} }
+  .visitgrid p{margin:0;}
+  .visit-title{font-size:20px; line-height:1.4;}
+  .visit-hours{margin:2px 0;}
+
+  footer{padding:48px 24px; border-bottom:0;}
+  .footrow{display:flex; flex-direction:column; align-items:center; gap:24px; text-align:center;}
+  @media(min-width:640px){ .footrow{flex-direction:row; justify-content:space-between; text-align:left;} }
+  .social{display:flex; align-items:center; gap:20px; color:var(--faint);}
+  .social a:hover{color:var(--gold);}
+  .foot-copy{font-size:12px; color:var(--faint);}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="navrow wrap" style="padding-left:0; padding-right:0;">
+    <a href="#top" class="brand">
+      <span class="brand-badge display">FB</span>
+      <span class="brand-name display">Flat Branch <em>Pub &amp; Brewing</em></span>
+    </a>
+    <nav class="navlinks mono">
+      <a href="#food">Food</a>
+      <a href="#beer">Beer</a>
+      <a href="#visit">Visit</a>
+      <a href="#" class="navcta">Shop Online</a>
+    </nav>
+    <button class="burger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="glow1"></div>
+  <div class="glow2"></div>
+  <div class="hero-grid wrap" style="padding-left:0; padding-right:0;">
+    <div>
+      <p class="eyebrow mono">Columbia, Missouri &middot; Brewing since 1994</p>
+      <h1 class="h1 display">Beer brewed<br><em>where the</em><br>creek runs flat.</h1>
+      <p class="lede">Scratch pub food, house-brewed ales, and a room that's been pouring pints in the same historic building for three decades.</p>
+      <div class="btnrow">
+        <a href="#food" class="btn-solid">View the Menu</a>
+        <a href="#visit" class="btn-outline">Hours &amp; Location</a>
+      </div>
+    </div>
+
+    <div class="tapcard">
+      <p class="tap-label mono">On Tap Right Now</p>
+      <div class="tap-item">
+        <div class="tap-top">
+          <span class="tap-name display">Flat Branch Amber</span>
+          <span class="tap-abv mono">5.4% ABV</span>
+        </div>
+        <div class="tap-track"><div class="tap-bar" style="width:82%; background:linear-gradient(90deg,var(--copper),var(--gold));"></div></div>
+      </div>
+      <div class="tap-item">
+        <div class="tap-top">
+          <span class="tap-name display">Porter Nut Brown</span>
+          <span class="tap-abv mono">6.1% ABV</span>
+        </div>
+        <div class="tap-track"><div class="tap-bar" style="width:65%; background:linear-gradient(90deg,var(--wine),#8a3030);"></div></div>
+      </div>
+      <div class="tap-item">
+        <div class="tap-top">
+          <span class="tap-name display">Wheat Ale</span>
+          <span class="tap-abv mono">4.8% ABV</span>
+        </div>
+        <div class="tap-track"><div class="tap-bar" style="width:91%; background:linear-gradient(90deg,var(--gold),#e8d19a);"></div></div>
+      </div>
+      <a href="#beer" class="tap-more mono">Full beer list &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<section id="food">
+  <div class="wrap" style="padding-left:0; padding-right:0;">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow mono">Menu Highlights</p>
+        <h2 class="h2 display">From the kitchen</h2>
+      </div>
+      <a href="#" class="link-out mono">Full food menu &rarr;</a>
+    </div>
+
+    <div class="cardgrid">
+      <article class="foodcard">
+        <p class="tag mono">Starter</p>
+        <h3 class="display">Beer Cheese Pretzel</h3>
+        <p>Warm Bavarian pretzel, house amber ale cheese sauce, whole grain mustard.</p>
+      </article>
+      <article class="foodcard">
+        <p class="tag mono">Signature</p>
+        <h3 class="display">Porter-Braised Brisket</h3>
+        <p>Slow braised in our nut brown porter, root vegetables, cast-iron cornbread.</p>
+      </article>
+      <article class="foodcard">
+        <p class="tag mono">From the Grill</p>
+        <h3 class="display">The Flat Branch Burger</h3>
+        <p>Half-pound patty, smoked gouda, applewood bacon, brioche bun, hand-cut fries.</p>
+      </article>
+      <article class="foodcard">
+        <p class="tag mono">Wood-Fired</p>
+        <h3 class="display">Wild Mushroom Flatbread</h3>
+        <p>Roasted mushrooms, caramelized onion, fontina, truffle oil, fresh thyme.</p>
+      </article>
+      <article class="foodcard">
+        <p class="tag mono">From the Sea</p>
+        <h3 class="display">Wheat Ale Fish &amp; Chips</h3>
+        <p>Beer-battered cod, malt vinegar aioli, hand-cut fries, coleslaw.</p>
+      </article>
+      <article class="foodcard">
+        <p class="tag mono">Greens</p>
+        <h3 class="display">Roasted Beet &amp; Goat Cheese</h3>
+        <p>Mixed greens, candied walnuts, pickled shallot, cider vinaigrette.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="beer" class="beersec">
+  <div class="wrap" style="padding-left:0; padding-right:0;">
+    <p class="eyebrow mono">House Brewed</p>
+    <h2 class="h2 display" style="margin-bottom:48px;">The full tap list</h2>
+
+    <div class="beercols">
+      <ul class="beerlist">
+        <li>
+          <div>
+            <h3 class="display">Flat Branch Amber</h3>
+            <p>Balanced caramel malt, light hop finish</p>
+          </div>
+          <span class="beer-stat mono">5.4% &middot; 22 IBU</span>
+        </li>
+        <li>
+          <div>
+            <h3 class="display">Porter Nut Brown</h3>
+            <p>Roasted malt, cocoa, hint of coffee</p>
+          </div>
+          <span class="beer-stat mono">6.1% &middot; 28 IBU</span>
+        </li>
+        <li>
+          <div>
+            <h3 class="display">Wheat Ale</h3>
+            <p>Bright, citrus-forward, unfiltered</p>
+          </div>
+          <span class="beer-stat mono">4.8% &middot; 14 IBU</span>
+        </li>
+      </ul>
+      <ul class="beerlist">
+        <li>
+          <div>
+            <h3 class="display">India Pale Ale</h3>
+            <p>Cascade &amp; Centennial hops, resinous</p>
+          </div>
+          <span class="beer-stat mono">6.7% &middot; 62 IBU</span>
+        </li>
+        <li>
+          <div>
+            <h3 class="display">Pils</h3>
+            <p>Crisp, clean, noble hop character</p>
+          </div>
+          <span class="beer-stat mono">5.0% &middot; 18 IBU</span>
+        </li>
+        <li>
+          <div>
+            <h3 class="display">Seasonal Rotator</h3>
+            <p>Ask your server what's pouring this week</p>
+          </div>
+          <span class="beer-stat mono">Varies</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="visitgrid wrap" style="padding-left:0; padding-right:0;">
+    <div>
+      <p class="eyebrow mono">Location</p>
+      <p class="visit-title display">115 S 5th St<br>Columbia, MO 65201</p>
+      <a href="#" class="link-out mono" style="margin-top:16px; display:inline-block;">Map / Directions &rarr;</a>
+    </div>
+    <div>
+      <p class="eyebrow mono">Hours</p>
+      <p class="visit-hours">Sun&ndash;Mon &nbsp;11am&ndash;9pm</p>
+      <p class="visit-hours">Tue&ndash;Sat &nbsp;11am&ndash;10pm</p>
+    </div>
+    <div>
+      <p class="eyebrow mono">Contact</p>
+      <a href="tel:5734990400">573-499-0400</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footrow wrap" style="padding-left:0; padding-right:0;">
+    <p class="display" style="font-size:18px; margin:0;">Flat Branch <em style="color:var(--gold); font-style:italic; font-weight:300;">Pub &amp; Brewing</em></p>
+    <div class="social">
+      <a href="#" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12Z"/></svg></a>
+      <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.9c-.7.3-1.5.6-2.4.7.8-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1a4.2 4.2 0 0 0-7.1 3.8A11.8 11.8 0 0 1 3.1 4.6a4.2 4.2 0 0 0 1.3 5.6c-.7 0-1.3-.2-1.9-.5v.1c0 2 1.4 3.7 3.3 4.1-.6.1-1.2.2-1.8.1.5 1.7 2 2.9 3.8 3A8.4 8.4 0 0 1 2 18.6a11.9 11.9 0 0 0 6.4 1.9c7.7 0 11.9-6.4 11.9-11.9v-.5c.8-.6 1.5-1.3 2.1-2.2Z"/></svg></a>
+      <a href="#" aria-label="TripAdvisor"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M12 8c-2 0-3.7.6-5 1.6C8.2 9 10 8.5 12 8.5s3.8.5 5 1.1C15.7 8.6 14 8 12 8Z"/></svg></a>
+    </div>
+    <p class="foot-copy mono">&copy; 2026 Flat Branch Pub &amp; Brewing</p>
+  </div>
+</footer>
+
+</body>
+</html>
